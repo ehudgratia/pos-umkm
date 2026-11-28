@@ -1,0 +1,15 @@
+services:
+  personal:
+    image: postgres:15
+    container_name: pos-umkm
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_USER: pos-umkm
+      POSTGRES_PASSWORD: pos-umkm
+      POSTGRES_DB: pos-umkm
+    volumes:
+      - pos-umkm:/var/lib/postgresql/data
+
+volumes:
+  pos-umkm:  
