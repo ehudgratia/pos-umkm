@@ -3,7 +3,7 @@ package controllers
 import (
 	"ehudgratia/pos-umkm/libs/general"
 	"ehudgratia/pos-umkm/models"
-	repository "ehudgratia/pos-umkm/repositories"
+	"ehudgratia/pos-umkm/repository"
 	"errors"
 	"strconv"
 	"strings"
@@ -12,21 +12,8 @@ import (
 	"gorm.io/gorm"
 )
 
-func businessUserID(ctx fiber.Ctx) (int64, bool) {
-	userID, ok := ctx.Locals("user_id").(int64)
-	return userID, ok && userID > 0
-}
-
-func businessID(ctx fiber.Ctx) (int64, error) {
-	id, err := strconv.ParseInt(ctx.Params("id"), 10, 64)
-	if err != nil || id < 1 {
-		return 0, errors.New("invalid business ID")
-	}
-	return id, nil
-}
-
 func (c *controller) AddBusiness(ctx fiber.Ctx) error {
-	userID, ok := businessUserID(ctx)
+	userID, ok := authUserID(ctx)
 	if !ok {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
@@ -49,14 +36,17 @@ func (c *controller) AddBusiness(ctx fiber.Ctx) error {
 		ImageURL:    request.ImageURL,
 	})
 	if err != nil {
-		return ctx.Status(fiber.StatusInternalServerError).JSON(general.RespErr(err.Error()))
+		if errors.Is(err, repository.ErrDuplicateBusiness) {
+			return ctx.Status(fiber.StatusConflict).JSON(general.RespErr("Nama bisnis sudah digunakan"))
+		}
+		return serverError(ctx, err)
 	}
 
 	return ctx.Status(fiber.StatusCreated).JSON(general.RespOk(business))
 }
 
 func (c *controller) GetListBusiness(ctx fiber.Ctx) error {
-	userID, ok := businessUserID(ctx)
+	userID, ok := authUserID(ctx)
 	if !ok {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
@@ -91,18 +81,18 @@ func (c *controller) GetListBusiness(ctx fiber.Ctx) error {
 	businessRepo := repository.NewbusinessRepository()
 	businesses, total, err := businessRepo.List(db, filter, nil, sortBy)
 	if err != nil {
-		return ctx.Status(fiber.StatusInternalServerError).JSON(general.RespErr(err.Error()))
+		return serverError(ctx, err)
 	}
 
 	return ctx.Status(fiber.StatusOK).JSON(general.RespPageOk(businesses, total))
 }
 
 func (c *controller) GetBusinessDetail(ctx fiber.Ctx) error {
-	userID, ok := businessUserID(ctx)
+	userID, ok := authUserID(ctx)
 	if !ok {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
-	id, err := businessID(ctx)
+	id, err := idParam(ctx)
 	if err != nil {
 		return ctx.Status(fiber.StatusBadRequest).JSON(general.RespErr("ID bisnis tidak valid"))
 	}
@@ -120,18 +110,18 @@ func (c *controller) GetBusinessDetail(ctx fiber.Ctx) error {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return ctx.Status(fiber.StatusNotFound).JSON(general.RespErr("Data bisnis tidak ditemukan"))
 		}
-		return ctx.Status(fiber.StatusInternalServerError).JSON(general.RespErr(err.Error()))
+		return serverError(ctx, err)
 	}
 
 	return ctx.Status(fiber.StatusOK).JSON(general.RespOk(&business))
 }
 
 func (c *controller) EditBusiness(ctx fiber.Ctx) error {
-	userID, ok := businessUserID(ctx)
+	userID, ok := authUserID(ctx)
 	if !ok {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
-	id, err := businessID(ctx)
+	id, err := idParam(ctx)
 	if err != nil {
 		return ctx.Status(fiber.StatusBadRequest).JSON(general.RespErr("ID bisnis tidak valid"))
 	}
@@ -140,11 +130,11 @@ func (c *controller) EditBusiness(ctx fiber.Ctx) error {
 	if err := ctx.Bind().Body(&request); err != nil {
 		return ctx.Status(fiber.StatusBadRequest).JSON(general.RespErr("Format data yang Anda kirimkan tidak valid"))
 	}
+	request.Name = strings.TrimSpace(request.Name)
 	if err := general.ValidateStruct(request); err != nil {
 		return ctx.Status(fiber.StatusUnprocessableEntity).JSON(general.RespErr(err.Error()))
 	}
 
-	request.Name = strings.TrimSpace(request.Name)
 	db := c.database.WithContext(ctx.RequestCtx())
 	businessRepo := repository.NewbusinessRepository()
 	business, err := businessRepo.Edit(db, id, models.EditBusinessDTO{
@@ -157,18 +147,21 @@ func (c *controller) EditBusiness(ctx fiber.Ctx) error {
 		if errors.Is(err, repository.ErrDataNotFound) {
 			return ctx.Status(fiber.StatusNotFound).JSON(general.RespErr("Data bisnis tidak ditemukan"))
 		}
-		return ctx.Status(fiber.StatusInternalServerError).JSON(general.RespErr(err.Error()))
+		if errors.Is(err, repository.ErrDuplicateBusiness) {
+			return ctx.Status(fiber.StatusConflict).JSON(general.RespErr("Nama bisnis sudah digunakan"))
+		}
+		return serverError(ctx, err)
 	}
 
 	return ctx.Status(fiber.StatusOK).JSON(general.RespOk(business))
 }
 
 func (c *controller) DeleteBusiness(ctx fiber.Ctx) error {
-	userID, ok := businessUserID(ctx)
+	userID, ok := authUserID(ctx)
 	if !ok {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
-	id, err := businessID(ctx)
+	id, err := idParam(ctx)
 	if err != nil {
 		return ctx.Status(fiber.StatusBadRequest).JSON(general.RespErr("ID bisnis tidak valid"))
 	}
@@ -179,7 +172,7 @@ func (c *controller) DeleteBusiness(ctx fiber.Ctx) error {
 		if errors.Is(err, repository.ErrDataNotFound) {
 			return ctx.Status(fiber.StatusNotFound).JSON(general.RespErr("Data bisnis tidak ditemukan"))
 		}
-		return ctx.Status(fiber.StatusInternalServerError).JSON(general.RespErr(err.Error()))
+		return serverError(ctx, err)
 	}
 
 	return ctx.Status(fiber.StatusOK).JSON(general.RespMsgOk("Bisnis berhasil dihapus"))

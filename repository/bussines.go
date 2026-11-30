@@ -13,7 +13,22 @@ func NewbusinessRepository() *businessRepository {
 	return &businessRepository{}
 }
 
+// nameTaken: nama bisnis unik per user, tanpa membedakan huruf besar/kecil.
+// Unique index DB (user_id, name) jadi pengaman kalau ada request bersamaan.
+func (r *businessRepository) nameTaken(db *gorm.DB, userID int64, name string, exceptID int64) (bool, error) {
+	var count int64
+	err := db.Model(&models.Business{}).
+		Where("user_id = ? AND LOWER(name) = LOWER(?) AND id <> ?", userID, name, exceptID).
+		Count(&count).Error
+	return count > 0, err
+}
+
 func (r *businessRepository) Add(db *gorm.DB, param models.AddBusinessDTO) (*models.Business, error) {
+	if taken, err := r.nameTaken(db, param.UserID, param.Name, 0); err != nil {
+		return nil, err
+	} else if taken {
+		return nil, ErrDuplicateBusiness
+	}
 
 	business := &models.Business{
 		UserID:      param.UserID,
@@ -23,6 +38,9 @@ func (r *businessRepository) Add(db *gorm.DB, param models.AddBusinessDTO) (*mod
 	}
 
 	if err := db.Create(business).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, ErrDuplicateBusiness
+		}
 		return nil, err
 	}
 
@@ -70,6 +88,11 @@ func (r *businessRepository) Edit(db *gorm.DB, id int64, param models.EditBusine
 
 	updates := map[string]any{}
 	if param.Name != "" {
+		if taken, err := r.nameTaken(db, param.UserID, param.Name, id); err != nil {
+			return nil, err
+		} else if taken {
+			return nil, ErrDuplicateBusiness
+		}
 		updates["name"] = param.Name
 	}
 	if param.Description != nil {
@@ -84,6 +107,9 @@ func (r *businessRepository) Edit(db *gorm.DB, id int64, param models.EditBusine
 	}
 
 	if err := db.Model(&business).Updates(updates).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, ErrDuplicateBusiness
+		}
 		return nil, err
 	}
 

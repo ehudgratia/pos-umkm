@@ -40,6 +40,26 @@ func UserRoutes(r fiber.Router, db *gorm.DB) {
 		auth.Get("/business/:id", userController.GetBusinessDetail)
 		auth.Put("/business/:id", userController.EditBusiness)
 		auth.Delete("/business/:id", userController.DeleteBusiness)
+
+		auth.Get("/me", userController.GetMe)
+		auth.Put("/me", userController.EditMe)
+
+		auth.Post("/category", userController.AddCategory)
+		auth.Get("/category", userController.GetListCategory)
+		auth.Get("/category/:id", userController.GetCategoryDetail)
+		auth.Put("/category/:id", userController.EditCategory)
+		auth.Delete("/category/:id", userController.DeleteCategory)
+
+		auth.Post("/order", userController.AddOrder)
+		auth.Get("/order", userController.GetListOrder)
+		auth.Get("/order/:id", userController.GetOrderDetail)
+		auth.Post("/order/:id/cancel", userController.CancelOrder)
+
+		auth.Post("/product", userController.AddProduct)
+		auth.Get("/product", userController.GetListProduct)
+		auth.Get("/product/:id", userController.GetProductDetail)
+		auth.Put("/product/:id", userController.EditProduct)
+		auth.Delete("/product/:id", userController.DeleteProduct)
 	}
 
 }

@@ -3,6 +3,7 @@ package repository
 import (
 	"ehudgratia/pos-umkm/models"
 	"errors"
+	"strings"
 
 	"gorm.io/gorm"
 )
@@ -54,6 +55,43 @@ func (r *userRepository) FindByEmail(db *gorm.DB, email string) (*models.User, e
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrDataNotFound
 		}
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*models.User, error) {
+	updates := map[string]any{"name": param.Name}
+
+	if param.Phone != nil {
+		phone := strings.TrimSpace(*param.Phone)
+		if phone == "" {
+			updates["phone"] = nil
+		} else {
+			var count int64
+			if err := db.Model(&models.User{}).Where("phone = ? AND id <> ?", phone, id).Count(&count).Error; err != nil {
+				return nil, err
+			}
+			if count > 0 {
+				return nil, ErrDuplicatePhone
+			}
+			updates["phone"] = phone
+		}
+	}
+
+	result := db.Model(&models.User{}).Where("id = ?", id).Updates(updates)
+	if result.Error != nil {
+		if errors.Is(result.Error, gorm.ErrDuplicatedKey) {
+			return nil, ErrDuplicatePhone
+		}
+		return nil, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return nil, ErrDataNotFound
+	}
+
+	var user models.User
+	if err := db.First(&user, id).Error; err != nil {
 		return nil, err
 	}
 	return &user, nil

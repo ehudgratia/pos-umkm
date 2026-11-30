@@ -17,3 +17,12 @@ type Category struct {
 
 	Business *Business `json:"business,omitempty" gorm:"foreignKey:BusinessID;references:ID"`
 }
+
+type AddCategory struct {
+	BusinessID int64  `json:"business_id" validate:"required" label:"business_id"`
+	Name       string `json:"name" validate:"required,max=255"`
+}
+
+type EditCategory struct {
+	Name string `json:"name" validate:"required,max=255"`
+}

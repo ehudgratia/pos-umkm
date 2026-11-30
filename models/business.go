@@ -8,11 +8,11 @@ import (
 
 type Business struct {
 	ID          int64   `json:"id" gorm:"primaryKey;autoIncrement;type:bigint"`
-	UserID      int64   `json:"user_id" gorm:"type:bigint;not null"`
-	Name        string  `json:"name" gorm:"type:varchar(255);not null"`
+	UserID      int64   `json:"user_id" gorm:"type:bigint;not null;uniqueIndex:idx_businesses_user_name,where:deleted_at IS NULL"`
+	Name        string  `json:"name" gorm:"type:varchar(255);not null;uniqueIndex:idx_businesses_user_name,where:deleted_at IS NULL"`
 	Description *string `json:"description" gorm:"type:text"`
 	ImageURL    *string `json:"image_url" gorm:"type:text"`
-	IsActive    bool    `json:"is_active" gorm:"type:boolean"`
+	IsActive    bool    `json:"is_active" gorm:"type:boolean;default:true"`
 
 	CreatedAt time.Time      `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt *time.Time     `json:"updated_at" gorm:"autoUpdateTime"`
@@ -22,9 +22,9 @@ type Business struct {
 }
 
 type AddBusiness struct {
-	Name        string  `json:"name" validate:"required"`
+	Name        string  `json:"name" validate:"required,max=255"`
 	Description *string `json:"description"`
-	ImageURL    *string `json:"image_url"`
+	ImageURL    *string `json:"image_url" validate:"omitempty,http_url,max=2048"`
 }
 
 type AddBusinessDTO struct {
@@ -35,9 +35,9 @@ type AddBusinessDTO struct {
 }
 
 type EditBusiness struct {
-	Name        string  `json:"name"`
+	Name        string  `json:"name" validate:"max=255"`
 	Description *string `json:"description"`
-	ImageURL    *string `json:"image_url"`
+	ImageURL    *string `json:"image_url" validate:"omitempty,http_url,max=2048"`
 }
 
 type EditBusinessDTO struct {

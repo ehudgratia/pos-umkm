@@ -19,4 +19,12 @@ type ProductVariant struct {
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`
 
 	Product *Product `json:"product,omitempty" gorm:"foreignKey:ProductID;references:ID"`
+	Stock   *Stock   `json:"stock,omitempty" gorm:"foreignKey:ProductVariantID;references:ID"`
+}
+
+type VariantInput struct {
+	ID    *int64           `json:"id"`
+	Name  string           `json:"name"`
+	Price *decimal.Decimal `json:"price"`
+	Qty   int64            `json:"qty"`
 }
