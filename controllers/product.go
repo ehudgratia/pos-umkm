@@ -29,6 +29,8 @@ func validateVariants(variants []models.VariantInput) error {
 			return errors.New("Harga varian wajib diisi dan harus bernilai wajar")
 		case v.Qty < 0:
 			return errors.New("Stok varian tidak boleh negatif")
+		case v.ID != nil && (v.PrevQty == nil || *v.PrevQty < 0):
+			return errors.New("prev_qty wajib diisi untuk varian yang sudah ada")
 		}
 	}
 	return nil

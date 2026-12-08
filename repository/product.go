@@ -134,7 +134,7 @@ func (r *productRepository) Edit(db *gorm.DB, id, userID int64, param models.Edi
 
 // syncVariants: ID kosong = buat baru (+stock), ID terisi = update nama/harga/qty,
 // varian lama yang tidak dikirim = soft delete.
-// ponytail: qty di-set absolut; kalau nanti ada penjualan paralel, pisahkan jadi endpoint penyesuaian stok.
+// qty hanya ditulis bila berubah dari prev_qty, dan hanya jika stok belum bergeser (penjualan paralel) -> ErrStockChanged.
 func syncVariants(tx *gorm.DB, productID int64, in []models.VariantInput) error {
 	var existing []models.ProductVariant
 	if err := tx.Where("product_id = ?", productID).Find(&existing).Error; err != nil {
@@ -172,8 +172,17 @@ func syncVariants(tx *gorm.DB, productID int64, in []models.VariantInput) error 
 		if err != nil {
 			return err
 		}
-		if err := tx.Model(&models.Stock{}).Where("product_variant_id = ?", *v.ID).Update("qty", v.Qty).Error; err != nil {
-			return err
+		if v.Qty == *v.PrevQty {
+			continue
+		}
+		res := tx.Model(&models.Stock{}).
+			Where("product_variant_id = ? AND COALESCE(qty, 0) = ?", *v.ID, *v.PrevQty).
+			Update("qty", v.Qty)
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return ErrStockChanged
 		}
 	}
 

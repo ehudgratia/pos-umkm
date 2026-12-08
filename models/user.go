@@ -17,6 +17,8 @@ type User struct {
 	CreatedAt time.Time      `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt *time.Time     `json:"updated_at" gorm:"autoUpdateTime"`
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index;type:timestamp"`
+
+	Businesses []Business `json:"businesses,omitempty" gorm:"foreignKey:UserID;references:ID"`
 }
 
 type RegisterUser struct {

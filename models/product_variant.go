@@ -23,8 +23,9 @@ type ProductVariant struct {
 }
 
 type VariantInput struct {
-	ID    *int64           `json:"id"`
-	Name  string           `json:"name"`
-	Price *decimal.Decimal `json:"price"`
-	Qty   int64            `json:"qty"`
+	ID      *int64           `json:"id"`
+	Name    string           `json:"name"`
+	Price   *decimal.Decimal `json:"price"`
+	Qty     int64            `json:"qty"`
+	PrevQty *int64           `json:"prev_qty"`
 }

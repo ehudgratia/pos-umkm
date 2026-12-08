@@ -27,6 +27,7 @@ var (
 	ErrVariantNotFound   = errors.New("variant not found")
 
 	ErrInsufficientStock   = errors.New("stok tidak mencukupi")
+	ErrStockChanged        = errors.New("stok berubah sejak data dimuat, muat ulang lalu coba lagi")
 	ErrOrderNotCancellable = errors.New("pesanan sudah dibatalkan")
 	ErrOrderTooLarge       = errors.New("total pesanan terlalu besar")
 )

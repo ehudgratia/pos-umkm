@@ -23,8 +23,17 @@ func (r *userRepository) Register(db *gorm.DB, param models.RegisterUser, passwo
 		return nil, err
 	}
 
+	// phone kosong disimpan NULL (seperti Edit), bukan "", agar unique index tidak bentrok
+	if param.Phone != nil {
+		if p := strings.TrimSpace(*param.Phone); p == "" {
+			param.Phone = nil
+		} else {
+			param.Phone = &p
+		}
+	}
+
 	// cek duplikat phone
-	if param.Phone != nil && *param.Phone != "" {
+	if param.Phone != nil {
 		if err := db.Where("phone = ?", *param.Phone).First(&existing).Error; err == nil {
 			return nil, ErrDuplicatePhone
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {

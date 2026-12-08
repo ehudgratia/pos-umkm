@@ -55,6 +55,8 @@ func serverError(ctx fiber.Ctx, err error) error {
 // repoError: data milik user lain dan data yang tidak ada dibalas sama (404) agar ID tidak bisa di-enumerasi.
 func repoError(ctx fiber.Ctx, err error, entity string) error {
 	switch {
+	case errors.Is(err, repository.ErrStockChanged):
+		return ctx.Status(fiber.StatusConflict).JSON(general.RespErr(err.Error()))
 	case errors.Is(err, repository.ErrDataNotFound):
 	case errors.Is(err, repository.ErrBusinessNotFound):
 		entity = "bisnis"

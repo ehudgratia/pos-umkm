@@ -35,6 +35,7 @@ func GetPostgresDB() (*gorm.DB, error) {
 	}), &gorm.Config{
 		Logger:                 logger.Default.LogMode(logger.Error),
 		SkipDefaultTransaction: true,
+		TranslateError:         true,
 	})
 
 	if err != nil {
