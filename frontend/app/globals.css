@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Warna: kertas hangat + tinta + satu aksen tanah liat (terracotta).
+  Alasan: nuansa nota cetak untuk pemilik warung dan toko kecil, bukan palet SaaS.
+  Aksen dipakai hanya untuk aksi utama dan total yang harus dibayar.
+  Kontras terukur: aksen di atas kertas 5.1:1, teks pudar di atas kertas 7:1.
+*/
+:root {
+  --paper: #faf7f2;
+  --card: #fffdf9;
+  --ink: #1f1b16;
+  --muted: #5e564b;
+  --line: #d6ccbc;
+  --tint: #f0e5d6;
+  --accent: #b4451f;
+  --accent-hover: #963717;
+  --on-accent: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #17140f;
+  --card: #1f1b15;
+  --ink: #f2ece2;
+  --muted: #b3a999;
+  --line: #3a3328;
+  --tint: #2a241b;
+  --accent: #e0805a;
+  --accent-hover: #eb9876;
+  --on-accent: #17140f;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-tint: var(--tint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+
+  /* Font sistem: tanpa unduhan font, cepat di HP Android kelas bawah dan sinyal lemah. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Judul berserif seperti kop nota cetak. */
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Radius satu skala kecil, tanpa bentuk kapsul. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  a[href],
+  summary,
+  select,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

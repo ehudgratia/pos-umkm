@@ -9,6 +9,6 @@ func GetModels() []any {
 		&ProductVariant{},
 		&Product{},
 		&Stock{},
-		&User{},
+		&Users{},
 	}
 }

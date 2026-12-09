@@ -4,7 +4,7 @@ data "external_schema" "gorm" {
 
 env "gorm" {
   src = data.external_schema.gorm.url
-  dev = "postgres://pos-umkm:pos-umkm@localhost:5435/pos-umkm?sslmode=disable&search_path=atlas_dev"
+  dev = "postgres://pos-umkm:pos-umkm@localhost:5435/pos-umkm?sslmode=disable&search_path=public"
   migration {
     dir = "file://libs/database/migrations"
   }

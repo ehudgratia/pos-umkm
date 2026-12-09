@@ -14,9 +14,9 @@ func NewUserRepository() *userRepository {
 	return &userRepository{}
 }
 
-func (r *userRepository) Register(db *gorm.DB, param models.RegisterUser, passwordHash string) (*models.User, error) {
+func (r *userRepository) Register(db *gorm.DB, param models.RegisterUser, passwordHash string) (*models.Users, error) {
 	// cek duplikat email
-	var existing models.User
+	var existing models.Users
 	if err := db.Where("email = ?", param.Email).First(&existing).Error; err == nil {
 		return nil, ErrDuplicateEmail
 	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
@@ -41,7 +41,7 @@ func (r *userRepository) Register(db *gorm.DB, param models.RegisterUser, passwo
 		}
 	}
 
-	user := &models.User{
+	user := &models.Users{
 		Name:         param.Name,
 		Email:        param.Email,
 		Phone:        param.Phone,
@@ -56,8 +56,8 @@ func (r *userRepository) Register(db *gorm.DB, param models.RegisterUser, passwo
 	return user, nil
 }
 
-func (r *userRepository) FindByEmail(db *gorm.DB, email string) (*models.User, error) {
-	var user models.User
+func (r *userRepository) FindByEmail(db *gorm.DB, email string) (*models.Users, error) {
+	var user models.Users
 	err := db.Where("email = ?", email).
 		First(&user).Error
 	if err != nil {
@@ -69,7 +69,7 @@ func (r *userRepository) FindByEmail(db *gorm.DB, email string) (*models.User, e
 	return &user, nil
 }
 
-func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*models.User, error) {
+func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*models.Users, error) {
 	updates := map[string]any{"name": param.Name}
 
 	if param.Phone != nil {
@@ -78,7 +78,7 @@ func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*mode
 			updates["phone"] = nil
 		} else {
 			var count int64
-			if err := db.Model(&models.User{}).Where("phone = ? AND id <> ?", phone, id).Count(&count).Error; err != nil {
+			if err := db.Model(&models.Users{}).Where("phone = ? AND id <> ?", phone, id).Count(&count).Error; err != nil {
 				return nil, err
 			}
 			if count > 0 {
@@ -88,7 +88,7 @@ func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*mode
 		}
 	}
 
-	result := db.Model(&models.User{}).Where("id = ?", id).Updates(updates)
+	result := db.Model(&models.Users{}).Where("id = ?", id).Updates(updates)
 	if result.Error != nil {
 		if errors.Is(result.Error, gorm.ErrDuplicatedKey) {
 			return nil, ErrDuplicatePhone
@@ -99,7 +99,7 @@ func (r *userRepository) Edit(db *gorm.DB, id int64, param models.EditMe) (*mode
 		return nil, ErrDataNotFound
 	}
 
-	var user models.User
+	var user models.Users
 	if err := db.First(&user, id).Error; err != nil {
 		return nil, err
 	}

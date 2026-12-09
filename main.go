@@ -1,8 +1,11 @@
 package main
 
 import (
+	"crypto/rand"
 	"ehudgratia/pos-umkm/libs/database"
 	"ehudgratia/pos-umkm/routers"
+	"encoding/base64"
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -33,6 +36,12 @@ func main() {
 	} else {
 		app.Use(cors.New())
 	}
+
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	fmt.Println(base64.StdEncoding.EncodeToString(b))
 
 	api := app.Group("/api")
 	routers.UserRoutes(api, db)

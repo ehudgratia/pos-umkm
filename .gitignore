@@ -1,2 +1,12 @@
 .env
 __debug_*
+node_modules
+.next
+out
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+
+
+.exe

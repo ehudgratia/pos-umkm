@@ -88,7 +88,7 @@ func (c *controller) GetMe(ctx fiber.Ctx) error {
 		return ctx.Status(fiber.StatusUnauthorized).JSON(general.RespErr("Unauthorized"))
 	}
 
-	var user models.User
+	var user models.Users
 	db := c.database.WithContext(ctx.RequestCtx())
 	err := repository.NewGlobalRepository().GetByIDWhere(db, &user, "id = ?", []interface{}{userID}, []string{"Businesses"})
 	if err != nil {

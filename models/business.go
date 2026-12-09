@@ -18,7 +18,7 @@ type Business struct {
 	UpdatedAt *time.Time     `json:"updated_at" gorm:"autoUpdateTime"`
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index;type:timestamp"`
 
-	User *User `json:"owner,omitempty" gorm:"foreignKey:UserID;references:ID"`
+	User *Users `json:"owner,omitempty" gorm:"foreignKey:UserID;references:ID"`
 }
 
 type AddBusiness struct {
