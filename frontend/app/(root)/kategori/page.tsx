@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { NeedBusiness } from "@/components/shell/need-business";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Input, Label } from "@/components/ui/form";
 import { Table, Td, Th } from "@/components/ui/table";
 import { EmptyState, ErrorState, PageHeader, Pagination } from "@/components/ui/states";
-import { requireActiveBusiness } from "@/lib/businessAction/active";
+import { resolveActiveBusiness } from "@/lib/businessAction/active";
 import { deleteCategoryAction } from "@/lib/categoryAction/actions";
 import { getCategories } from "@/lib/categoryAction/queries";
 import { PAGE_SIZE } from "@/lib/constants";
@@ -22,7 +23,8 @@ export default async function CategoryPage({
   const sp = await searchParams;
   const page = toPositiveInt(sp.page);
   const name = sp.name?.trim() || undefined;
-  const { active } = await requireActiveBusiness();
+  const { active } = await resolveActiveBusiness();
+  if (!active) return <NeedBusiness title="Kategori" actionLabel="Tambah kategori" />;
   const res = await settle(getCategories({ businessId: active.id, name, page }));
 
   const hrefFor = (p: number) => `/kategori?${new URLSearchParams({ ...(name ? { name } : {}), page: String(p) })}`;

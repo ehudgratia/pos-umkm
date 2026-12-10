@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { NeedBusiness } from "@/components/shell/need-business";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Table, Td, Th } from "@/components/ui/table";
 import { EmptyState, ErrorState, PageHeader, Pagination } from "@/components/ui/states";
-import { requireActiveBusiness } from "@/lib/businessAction/active";
+import { resolveActiveBusiness } from "@/lib/businessAction/active";
 import { PAGE_SIZE } from "@/lib/constants";
 import { settle } from "@/lib/fetchUtils";
 import { getOrders } from "@/lib/orderAction/queries";
@@ -29,7 +30,8 @@ export default async function OrderPage({
   const status: OrderStatus | undefined =
     sp.status === "completed" || sp.status === "cancelled" ? sp.status : undefined;
 
-  const { active } = await requireActiveBusiness();
+  const { active } = await resolveActiveBusiness();
+  if (!active) return <NeedBusiness title="Pesanan" actionLabel="Buka kasir" />;
   const res = await settle(getOrders({ businessId: active.id, status, page }));
 
   // null berarti "tanpa filter status"; undefined memakai status halaman ini (untuk pagination)

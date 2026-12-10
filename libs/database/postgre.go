@@ -23,11 +23,16 @@ func GetPostgresDB() (*gorm.DB, error) {
 		return nil, fmt.Errorf("env POSTGRES host, port, user, password, and name are required")
 	}
 
+	schema := os.Getenv("POSTGRES_SCHEMA")
+	if schema == "" {
+		schema = "public"
+	}
+
 	if sslMode == "" {
 		sslMode = "disable"
 	}
 
-	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s TimeZone=Asia/Jakarta sslmode=%s", host, port, user, password, dbName, sslMode)
+	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s search_path=%s TimeZone=Asia/Jakarta sslmode=%s", host, port, user, password, dbName, schema, sslMode)
 
 	db, err := gorm.Open(postgres.New(postgres.Config{
 		DSN:                  dsn,
@@ -46,8 +51,8 @@ func GetPostgresDB() (*gorm.DB, error) {
 	}
 
 	sqlDB, _ := db.DB()
-	sqlDB.SetMaxOpenConns(100)
-	sqlDB.SetMaxIdleConns(25)
+	sqlDB.SetMaxOpenConns(10)
+	sqlDB.SetMaxIdleConns(5)
 	sqlDB.SetConnMaxLifetime(5 * time.Minute)
 
 	return db, nil

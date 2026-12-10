@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { NeedBusiness } from "@/components/shell/need-business";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { EmptyState, ErrorState, PageHeader } from "@/components/ui/states";
-import { requireActiveBusiness } from "@/lib/businessAction/active";
+import { resolveActiveBusiness } from "@/lib/businessAction/active";
 import { getCategories } from "@/lib/categoryAction/queries";
 import { settle } from "@/lib/fetchUtils";
 import { getProducts } from "@/lib/productAction/queries";
@@ -23,7 +24,8 @@ export default async function CashierPage({
   const q = sp.q?.trim() || undefined;
   const categoryId = sp.category ? toPositiveInt(sp.category, 0) || undefined : undefined;
 
-  const { active } = await requireActiveBusiness();
+  const { active } = await resolveActiveBusiness();
+  if (!active) return <NeedBusiness title="Kasir" actionLabel="Tambah produk" />;
   const [prods, cats] = await Promise.all([
     settle(getProducts({ businessId: active.id, name: q, categoryId, isActive: true, limit: LIMIT })),
     settle(getCategories({ businessId: active.id, limit: LIMIT })),
