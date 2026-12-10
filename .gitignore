@@ -8,5 +8,5 @@ out
 next-env.d.ts
 *.tsbuildinfo
 
-
+.skills
 .exe
