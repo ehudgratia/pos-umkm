@@ -1,13 +1,13 @@
 # POS UMKM Frontend
 
-Antarmuka kasir, produk, kategori, bisnis, dan riwayat pesanan untuk backend `pos-umkm` (Go Fiber).
+Antarmuka dashboard, kasir, produk, kategori, bisnis, dan riwayat pesanan untuk backend `pos-umkm` (Go Fiber).
 Dibangun dengan Next.js 15 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Radix UI.
 
 ## Menjalankan
 
 ```bash
 cp .env.example .env.local     # atur API_URL
-npm install
+npm ci
 npm run dev                    # http://localhost:3000
 ```
 
@@ -37,6 +37,7 @@ Build produksi: `npm run build`, lalu `node .next/standalone/server.js`
 | Halaman | Endpoint |
 | --- | --- |
 | `/login`, `/register` | `POST /user/public/login`, `POST /user/public/register` |
+| `/dashboard` | `GET /user/auth/dashboard` (filter `business_id`, `category_id`, `product_id`) |
 | `/akun` | `GET/PUT /user/auth/me` |
 | `/bisnis` | `GET/POST /user/auth/business`, `PUT/DELETE /user/auth/business/:id` |
 | `/kategori` | `GET/POST /user/auth/category`, `PUT/DELETE /user/auth/category/:id` |
@@ -52,7 +53,7 @@ Build produksi: `npm run build`, lalu `node .next/standalone/server.js`
 - Varian yang dihapus dari formulir edit ikut terhapus di backend.
 - Harga dan total dari backend berupa string desimal. Tampilan memakai format Rupiah `id-ID`, zona waktu `Asia/Jakarta`.
 - Backend membatasi `limit` maksimum 100. Kasir menampilkan 100 produk pertama dan memberi tahu bila ada lebih.
-- Backend belum punya endpoint ringkasan atau laporan, jadi tidak ada halaman dashboard berisi angka.
+- Dashboard menampilkan ringkasan dan grafik penjualan, dengan filter bisnis aktif, kategori, dan produk.
 
 ## Struktur
 
