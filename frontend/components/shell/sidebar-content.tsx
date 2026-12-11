@@ -10,6 +10,7 @@ import { logoutAction } from "@/lib/authAction/actions";
 import { cn } from "@/lib/utils";
 
 const NAV = [
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/kasir", label: "Kasir" },
   { href: "/pesanan", label: "Pesanan" },
   { href: "/produk", label: "Produk" },

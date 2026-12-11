@@ -35,6 +35,8 @@ func UserRoutes(r fiber.Router, db *gorm.DB) {
 
 	auth := user.Group("/auth", middleware.UserAuthorize())
 	{
+		auth.Get("/dashboard", userController.GetDashboard)
+
 		auth.Post("/business", userController.AddBusiness)
 		auth.Get("/business", userController.GetListBusiness)
 		auth.Get("/business/:id", userController.GetBusinessDetail)

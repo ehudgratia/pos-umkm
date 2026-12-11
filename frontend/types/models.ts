@@ -70,3 +70,15 @@ export type Order = {
   created_at: string;
   items?: OrderItem[];
 };
+
+export type DailySalesFigure = {
+  day: string;
+  day_of_week: number;
+  total: string;
+  order_count: number;
+};
+
+export type DashboardStats = {
+  total_products_sold: number;
+  daily_sales: DailySalesFigure[];
+};
