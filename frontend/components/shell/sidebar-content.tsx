@@ -17,6 +17,7 @@ const NAV = [
   { href: "/kategori", label: "Kategori" },
   { href: "/bisnis", label: "Bisnis" },
   { href: "/akun", label: "Akun" },
+  { href: "/support", label: "Dukung Developer" },
 ];
 
 export function SidebarContent({

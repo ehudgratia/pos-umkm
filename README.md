@@ -14,6 +14,7 @@ Tidak ingin repot melakukan setup lokal? Coba aplikasi versi online di [pos-umkm
 - **Stok atomik** — stok dikurangi saat pesanan dibuat. Pesanan yang melebihi stok ditolak; pembatalan pesanan mengembalikan stok.
 - **Pesanan** — lihat daftar dan detail pesanan, serta batalkan pesanan yang masih berstatus selesai.
 - **Dashboard** — ringkasan produk terjual, total penjualan, pesanan, rata-rata harian, dan grafik penjualan per hari. Data dapat difilter menurut bisnis aktif, kategori, dan produk.
+- **Dukung Developer** — dukungan sukarela melalui OVO, ShopeePay, atau GoPay dengan tombol salin nomor tujuan.
 - **Tema** — antarmuka mendukung Light Mode dan Dark Mode.
 
 ## Teknologi

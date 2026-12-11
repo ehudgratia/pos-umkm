@@ -1,6 +1,6 @@
 # POS UMKM Frontend
 
-Antarmuka dashboard, kasir, produk, kategori, bisnis, dan riwayat pesanan untuk backend `pos-umkm` (Go Fiber).
+Antarmuka dashboard, kasir, produk, kategori, bisnis, riwayat pesanan, dan dukungan developer untuk backend `pos-umkm` (Go Fiber).
 Dibangun dengan Next.js 15 (App Router), React 19, TypeScript strict, Tailwind CSS v4, Radix UI.
 
 ## Menjalankan
