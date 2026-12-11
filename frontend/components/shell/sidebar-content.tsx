@@ -37,7 +37,9 @@ export function SidebarContent({
   return (
     <div className="flex h-full flex-col gap-5">
       <Wordmark />
-      <BusinessSwitcher businesses={businesses} activeId={activeId} id={`${idPrefix}-business`} />
+      {businesses.length > 1 && (
+        <BusinessSwitcher businesses={businesses} activeId={activeId} id={`${idPrefix}-business`} />
+      )}
       <nav aria-label="Menu utama" className="flex flex-col gap-1">
         {NAV.map((item) => {
           const current = pathname === item.href || pathname.startsWith(`${item.href}/`);

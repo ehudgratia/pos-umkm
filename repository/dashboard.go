@@ -2,8 +2,9 @@ package repository
 
 import (
 	"ehudgratia/pos-umkm/models"
-	"gorm.io/gorm"
+
 	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
 )
 
 type dashboardRepository struct{}
@@ -12,14 +13,70 @@ func NewDashboardRepository() *dashboardRepository {
 	return &dashboardRepository{}
 }
 
-func (r *dashboardRepository) GetStats(db *gorm.DB, userID int64) (*models.DashboardStats, error) {
+func (r *dashboardRepository) GetStats(db *gorm.DB, userID int64, categoryID, productID *int64, businessID *int64) (*models.DashboardStats, error) {
+	if businessID != nil {
+		if err := ownsBusiness(db, *businessID, userID); err != nil {
+			return nil, err
+		}
+	}
+
+	if categoryID != nil {
+		query := db.Model(&models.Category{}).
+			Where("id = ? AND "+ownedByUser, *categoryID, userID)
+		if businessID != nil {
+			query = query.Where("business_id = ?", *businessID)
+		}
+		var count int64
+		if err := query.Count(&count).Error; err != nil {
+			return nil, err
+		}
+		if count == 0 {
+			return nil, ErrCategoryNotFound
+		}
+	}
+
+	if productID != nil {
+		query := db.Model(&models.Product{}).
+			Where("id = ? AND "+ownedByUser, *productID, userID)
+		if businessID != nil {
+			query = query.Where("business_id = ?", *businessID)
+		}
+		if categoryID != nil {
+			query = query.Where("category_id = ?", *categoryID)
+		}
+		var count int64
+		if err := query.Count(&count).Error; err != nil {
+			return nil, err
+		}
+		if count == 0 {
+			return nil, ErrDataNotFound
+		}
+	}
+
 	var stats models.DashboardStats
+	filterSQL := ""
+	filterArgs := []any{models.OrderStatusCompleted, userID}
+	if businessID != nil {
+		filterSQL += " AND businesses.id = ?"
+		filterArgs = append(filterArgs, *businessID)
+	}
+	if categoryID != nil {
+		filterSQL += " AND products.category_id = ?"
+		filterArgs = append(filterArgs, *categoryID)
+	}
+	if productID != nil {
+		filterSQL += " AND products.id = ?"
+		filterArgs = append(filterArgs, *productID)
+	}
 
 	// Get total products qty purchased (sum of quantities from completed orders)
 	var totalQty int64
 	err := db.Model(&models.OrderItem{}).
 		Joins("JOIN orders ON orders.id = order_items.order_id AND orders.deleted_at IS NULL").
-		Where("orders.status = ? AND "+ownedByUser, models.OrderStatusCompleted, userID).
+		Joins("JOIN businesses ON businesses.id = orders.business_id AND businesses.deleted_at IS NULL").
+		Joins("JOIN product_variants ON product_variants.id = order_items.product_variant_id").
+		Joins("JOIN products ON products.id = product_variants.product_id").
+		Where("orders.status = ? AND businesses.user_id = ?"+filterSQL, filterArgs...).
 		Select("COALESCE(SUM(order_items.qty), 0)").
 		Scan(&totalQty).Error
 	if err != nil {
@@ -55,11 +112,14 @@ func (r *dashboardRepository) GetStats(db *gorm.DB, userID int64) (*models.Dashb
 		order_sales AS (
 			SELECT
 				EXTRACT(DOW FROM orders.created_at)::int as day_of_week,
-				COALESCE(SUM(orders.total), 0) as total,
+				COALESCE(SUM(order_items.price * order_items.qty), 0) as total,
 				COUNT(DISTINCT orders.id) as order_count
 			FROM orders
 			JOIN businesses ON businesses.id = orders.business_id AND businesses.deleted_at IS NULL
-			WHERE orders.status = ? AND businesses.user_id = ?
+			JOIN order_items ON order_items.order_id = orders.id AND order_items.deleted_at IS NULL
+			JOIN product_variants ON product_variants.id = order_items.product_variant_id
+			JOIN products ON products.id = product_variants.product_id
+			WHERE orders.status = ? AND businesses.user_id = ? AND orders.deleted_at IS NULL` + filterSQL + `
 			GROUP BY EXTRACT(DOW FROM orders.created_at)
 		)
 		SELECT
@@ -72,7 +132,7 @@ func (r *dashboardRepository) GetStats(db *gorm.DB, userID int64) (*models.Dashb
 		ORDER BY d.day_of_week
 	`
 
-	err = db.Raw(query, models.OrderStatusCompleted, userID).Scan(&dailySales).Error
+	err = db.Raw(query, filterArgs...).Scan(&dailySales).Error
 	if err != nil {
 		return nil, err
 	}

@@ -14,13 +14,13 @@ import { formatRupiah } from "@/lib/utils";
 import type { DailySalesFigure } from "@/types/models";
 
 const DAY_LABELS: Record<number, string> = {
-  0: "Min",
-  1: "Sen",
-  2: "Sel",
-  3: "Rab",
-  4: "Kam",
-  5: "Jum",
-  6: "Sab",
+  0: "Minggu",
+  1: "Senin",
+  2: "Selasa",
+  3: "Rabu",
+  4: "Kamis",
+  5: "Jumat",
+  6: "Sabtu",
 };
 
 const DAY_FULL: Record<number, string> = {
@@ -38,7 +38,6 @@ export function SalesChart({ data }: { data: DailySalesFigure[] }) {
     day: DAY_LABELS[d.day_of_week],
     dayFull: DAY_FULL[d.day_of_week],
     total: Number(d.total),
-    orderCount: d.order_count,
   }));
 
   return (
@@ -49,19 +48,37 @@ export function SalesChart({ data }: { data: DailySalesFigure[] }) {
       <CardContent>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis type="number" tickFormatter={(v) => formatRupiah(v)} />
-              <YAxis type="category" dataKey="day" width={60} tick={{ fontSize: 12 }} />
+            <BarChart data={chartData} margin={{ top: 5, right: 20, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--line)" />
+              <XAxis
+                dataKey="day"
+                axisLine={{ stroke: "var(--line)" }}
+                tickLine={{ stroke: "var(--line)" }}
+                tick={{ fontSize: 12, fill: "var(--muted)" }}
+              />
+              <YAxis
+                tickFormatter={(v) => formatRupiah(v)}
+                axisLine={{ stroke: "var(--line)" }}
+                tickLine={{ stroke: "var(--line)" }}
+                tick={{ fontSize: 12, fill: "var(--muted)" }}
+              />
               <Tooltip
-                formatter={(value: number, name: string) => [formatRupiah(value), name === "total" ? "Total" : "Jumlah Pesanan"]}
+                cursor={false}
+                contentStyle={{
+                  backgroundColor: "var(--card)",
+                  border: "1px solid var(--line)",
+                  borderRadius: "var(--radius-md)",
+                  color: "var(--ink)",
+                }}
+                labelStyle={{ color: "var(--ink)" }}
+                itemStyle={{ color: "var(--ink)" }}
+                formatter={(value: number) => [formatRupiah(value), "Total Penjualan"]}
                 labelFormatter={(day) => {
                   const d = chartData.find((c) => c.day === day);
                   return d?.dayFull ?? day;
                 }}
               />
-              <Bar dataKey="total" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} name="Total" maxBarSize={40} />
-              <Bar dataKey="orderCount" fill="hsl(var(--muted))" radius={[0, 4, 4, 0]} name="Pesanan" maxBarSize={40} />
+              <Bar dataKey="total" fill="var(--accent)" stroke="var(--accent)" radius={[4, 4, 0, 0]} name="Total Penjualan" maxBarSize={40} />
             </BarChart>
           </ResponsiveContainer>
         </div>

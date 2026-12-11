@@ -2,7 +2,8 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Label, Select } from "@/components/ui/form";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Label } from "@/components/ui/form";
 import { setActiveBusinessAction } from "@/lib/businessAction/actions";
 import type { Business } from "@/types/models";
 
@@ -22,25 +23,23 @@ export function BusinessSwitcher({
 
   return (
     <div>
-      <Label htmlFor={id}>Bisnis aktif</Label>
-      <Select
+      <Label id={`${id}-label`} htmlFor={id}>
+        Bisnis aktif
+      </Label>
+      <Dropdown
         id={id}
-        value={activeId ?? ""}
+        value={activeId === null ? "" : String(activeId)}
+        labelledBy={`${id}-label`}
+        options={businesses.map((business) => ({ value: String(business.id), label: business.name }))}
         disabled={pending}
-        onChange={(e) => {
-          const next = Number(e.target.value);
+        onValueChange={(value) => {
+          const next = Number(value);
           startTransition(async () => {
             await setActiveBusinessAction(next);
             router.refresh();
           });
         }}
-      >
-        {businesses.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
-        ))}
-      </Select>
+      />
     </div>
   );
 }
