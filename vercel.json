@@ -2,8 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "backend": {
-      "root": ".",
-      "runtime": "go"
+    "root": ".",
+    "framework": "go",
+    "entrypoint": "main.go"
     },
     "frontend": {
       "root": "frontend",
