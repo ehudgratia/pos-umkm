@@ -3,7 +3,6 @@
 import * as React from "react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/types/api";
 
@@ -31,7 +30,6 @@ export function ConfirmButton({
 }: Props) {
   const [open, setOpen] = React.useState(false);
   const [pending, startTransition] = React.useTransition();
-  const router = useRouter();
 
   function confirm(e: React.MouseEvent) {
     e.preventDefault();
@@ -41,7 +39,6 @@ export function ConfirmButton({
         toast.success(successMessage);
         setOpen(false);
         onDone?.();
-        router.refresh();
       } else {
         toast.error(res.message);
       }

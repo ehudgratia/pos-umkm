@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Dropdown } from "@/components/ui/dropdown";
 import { Label } from "@/components/ui/form";
 import { setActiveBusinessAction } from "@/lib/businessAction/actions";
@@ -16,8 +16,8 @@ export function BusinessSwitcher({
   activeId: number | null;
   id: string;
 }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const pathname = usePathname();
 
   if (businesses.length === 0) return null;
 
@@ -35,8 +35,8 @@ export function BusinessSwitcher({
         onValueChange={(value) => {
           const next = Number(value);
           startTransition(async () => {
-            await setActiveBusinessAction(next);
-            router.refresh();
+            // kembali ke halaman utama menu ini, mis. /produk/5 -> /produk
+            await setActiveBusinessAction(next, `/${pathname.split("/")[1]}`);
           });
         }}
       />

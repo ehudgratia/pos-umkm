@@ -47,7 +47,7 @@ export default async function DashboardPage({
   const [res, categoriesRes, productsRes] = await Promise.all([
     settle(getDashboardStats({ businessId: active.id, categoryId, productId })),
     settle(getCategories({ businessId: active.id, limit: FILTER_LIMIT })),
-    settle(getProducts({ businessId: active.id, limit: FILTER_LIMIT })),
+    settle(getProducts({ businessId: active.id, categoryId, limit: FILTER_LIMIT })),
   ]);
   const categories = categoriesRes.data?.items ?? [];
   const products = productsRes.data?.items ?? [];

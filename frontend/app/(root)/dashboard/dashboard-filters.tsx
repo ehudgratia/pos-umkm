@@ -57,7 +57,8 @@ export function DashboardFilters({
           disabled={pending}
           onValueChange={(value) => {
             setSelectedCategory(value);
-            applyFilters(value, selectedProduct);
+            setSelectedProduct(""); // produk lama bisa beda kategori
+            applyFilters(value, "");
           }}
         />
       </div>
