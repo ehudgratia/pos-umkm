@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/form";
 import { formatDateTime, formatRupiah } from "@/lib/utils";
 import type { Order } from "@/types/models";
-// @ts-expect-error CSS side-effect imports are handled by the bundler.
 import "./receipt.css";
 
 type Width = "58" | "80";
