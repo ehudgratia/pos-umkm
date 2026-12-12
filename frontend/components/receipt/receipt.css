@@ -1,0 +1,24 @@
+/* Struk disembunyikan di layar; saat print hanya ini yang tampil. */
+.receipt-root { display: none; }
+
+@media print {
+  body > *:not(.receipt-root) { display: none !important; }
+  html, body { margin: 0; padding: 0; background: #fff !important; }
+
+  .receipt-root { display: block; }
+  .receipt-root[data-width="58"] .receipt { width: 58mm; }
+  .receipt-root[data-width="80"] .receipt { width: 80mm; }
+
+  .receipt {
+    box-sizing: border-box;
+    padding: 3mm;
+    font-family: monospace;
+    font-size: 11px;
+    color: #000;
+    background: #fff;
+  }
+  .receipt .c { text-align: center; }
+  .receipt .row { display: flex; justify-content: space-between; gap: 2mm; }
+  .receipt .b { font-weight: bold; }
+  .receipt hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; }
+}

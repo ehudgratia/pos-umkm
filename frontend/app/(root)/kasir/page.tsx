@@ -105,6 +105,7 @@ export default async function CashierPage({
           ) : null}
           <Register
             key={active.id}
+            businessName={active.name}
             products={products.map((p) => ({
               id: p.id,
               name: p.name,

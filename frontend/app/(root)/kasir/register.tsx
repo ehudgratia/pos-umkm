@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ReceiptPrint } from "@/components/receipt/receipt-print";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { createOrderAction } from "@/lib/orderAction/actions";
 import { formatDateTime, formatRupiah } from "@/lib/utils";
@@ -83,7 +84,7 @@ function CartPanel({
   );
 }
 
-export function Register({ products }: { products: PickerProduct[] }) {
+export function Register({ products, businessName }: { products: PickerProduct[]; businessName: string }) {
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>([]);
   const [receipt, setReceipt] = useState<Order | null>(null);
@@ -211,6 +212,7 @@ export function Register({ products }: { products: PickerProduct[] }) {
                 <span className="font-display text-2xl font-bold tabular-nums">{formatRupiah(receipt.total)}</span>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
+                <ReceiptPrint order={receipt} businessName={businessName} />
                 <Button onClick={() => setReceipt(null)}>Transaksi berikutnya</Button>
                 <Button asChild variant="outline">
                   <Link href={`/pesanan/${receipt.id}`}>Lihat di riwayat</Link>

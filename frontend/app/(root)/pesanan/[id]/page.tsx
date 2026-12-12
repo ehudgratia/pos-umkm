@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ReceiptPrint } from "@/components/receipt/receipt-print";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Table, Td, Th } from "@/components/ui/table";
 import { PageHeader } from "@/components/ui/states";
+import { resolveActiveBusiness } from "@/lib/businessAction/active";
 import { cancelOrderAction } from "@/lib/orderAction/actions";
 import { getOrder } from "@/lib/orderAction/queries";
 import { STATUS_LABEL } from "@/lib/orderStatus";
@@ -17,6 +19,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   if (!Number.isInteger(id) || id < 1) notFound();
   const order = await getOrder(id);
   const items = order.items ?? [];
+  const { businesses } = await resolveActiveBusiness();
+  const businessName = businesses.find((b) => b.id === order.business_id)?.name ?? "";
 
   return (
     <>
@@ -28,6 +32,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Button asChild variant="outline">
               <Link href="/pesanan">Kembali ke daftar</Link>
             </Button>
+            {order.status === "completed" ? <ReceiptPrint order={order} businessName={businessName} /> : null}
             {order.status === "completed" ? (
               <ConfirmButton
                 triggerLabel="Batalkan pesanan"
